@@ -182,7 +182,7 @@ const PageCard = ({ page, isActive, onClick }) => {
 
 // Main Pages Manager Component
 const PagesManager = () => {
-    const { pages, getAllPages, updatePage, updatePageContent, updatePageSeo, resetPages, fetchPages } = usePages();
+    const { pages, getAllPages, updatePageContent, updatePageSeo, resetPages, fetchPages } = usePages();
 
     React.useEffect(() => {
         fetchPages();

@@ -3,37 +3,8 @@ import { useContent } from '../../context/ContentContext';
 import { Save, RefreshCw, Plus, Trash2 } from 'lucide-react';
 
 const ContentManager = () => {
-    const { content, updateSection, updateItem, addItem, removeItem } = useContent();
+    const { content, updateSection, updateItem } = useContent();
     const [activeTab, setActiveTab] = useState('hero');
-
-    // Helper to add a new item to an array list
-    const handleAddItem = () => {
-        const currentList = content[activeTab];
-        if (!Array.isArray(currentList)) return;
-
-        const newItem = { ...currentList[0] }; // Clone the structure of the first item
-        newItem.id = Date.now().toString(); // Generate a temp ID
-
-        // Clear values
-        Object.keys(newItem).forEach(key => {
-            if (key !== 'id') newItem[key] = "";
-        });
-
-        // We need a way to update the whole list in the context. 
-        // Currently context only has updateItem and updateSection.
-        // I need to add 'addItem' to context or just update the whole section.
-        // Let's assume updateSection can handle replacing the whole array if the content structure allows it.
-        // Wait, content[activeTab] IS the array. updateSection(activeTab, newState) usually merges objects.
-        // If content[activeTab] is an array, updateSection implementation in Context needs to handle it.
-        // Let's check Context implementation: 
-        // setContent(prev => ({ ...prev, [sectionKey]: { ...prev[sectionKey], ...newData } })) 
-        // This MERGES object properties. It BREAKS arrays if we pass an array as 'newData' because it tries to spread ...prev[sectionKey] (which is iterable) but ...newData (array) into an object? No.
-
-        // Actually, let's look at how updateSection is written:
-        // [sectionKey]: { ...prev[sectionKey], ...newData }
-        // If prev[sectionKey] is an array, this spreads the array indices into an object! This is WRONG for arrays.
-        // We need to fix ContentContext to support replacing arrays.
-    };
 
     // Simple form field renderer
     const renderField = (key, value, onChange) => {

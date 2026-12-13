@@ -23,9 +23,6 @@ const BrandingCollage = () => {
     // Elements will scale UP as they enter the center, and CONTRACT as they leave
     const scaleBreathing = useTransform(scrollYProgress, [0, 0.5, 1], [0.8, 1.15, 0.8]);
 
-    // Rotation mapping
-    const rotate = useTransform(scrollYProgress, [0, 1], [-15, 15]);
-
     // --- ANIMATION LOOPS ---
 
     // Gentle Hover (Smooth)

@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useRef, useEffect } from 'react';
-import { motion, useMotionValue, useAnimationFrame, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Instagram, Play, X, Volume2, VolumeX } from 'lucide-react';
 import { useReels } from '../../context/ReelsContext';
 

@@ -32,7 +32,7 @@ const projects = [
     }
 ];
 
-const ProjectCard = ({ project, index }) => {
+const ProjectCard = ({ project }) => {
     const videoRef = useRef(null);
     const [isHovered, setIsHovered] = useState(false);
 

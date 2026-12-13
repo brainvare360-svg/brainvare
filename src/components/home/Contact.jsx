@@ -58,7 +58,7 @@ const Contact = () => {
 
             // Reset success message after 5 seconds
             setTimeout(() => setIsSuccess(false), 5000);
-        } catch (err) {
+        } catch {
             setError('Something went wrong. Please try again.');
         } finally {
             setIsSubmitting(false);

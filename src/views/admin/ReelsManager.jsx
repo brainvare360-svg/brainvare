@@ -31,9 +31,11 @@ const ReelRow = ({ reel, index, onSave }) => {
     const inputRef = useRef(null);
     const videoRef = useRef(null);
 
-    useEffect(() => {
+    const [prevInstagram, setPrevInstagram] = useState(reel.instagram);
+    if (prevInstagram !== reel.instagram) {
+        setPrevInstagram(reel.instagram);
         setLocalLink(reel.instagram);
-    }, [reel.instagram]);
+    }
 
     useEffect(() => {
         if (isEditing && inputRef.current) {
@@ -65,8 +67,6 @@ const ReelRow = ({ reel, index, onSave }) => {
             return false;
         }
     };
-
-    const linkChanged = localLink !== reel.instagram;
 
     return (
         <div className={`group bg-[#111] border rounded-xl p-4 transition-all hover:border-white/20 ${isEditing ? 'border-red-500/40 ring-1 ring-red-500/20' : 'border-white/5'}`}>

@@ -8,19 +8,13 @@ import React from 'react';
  * Next.js metadata API in layout.jsx / page.jsx files.
  */
 const SEOHead = ({
-    title,
-    description,
     canonical,
     ogImage,
-    ogType,
     article = null,
     breadcrumbs = null,
     faq = null,
-    noindex = false,
-    keywords = '',
     customSchema = null,
     isHomePage = false,
-    locale = 'en_US',
 }) => {
     // ─── Organization JSON-LD (every page) ───
     const organizationSchema = {
