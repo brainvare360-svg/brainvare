@@ -1,8 +1,11 @@
 import Script from 'next/script'
+import MetaPixelRouteTracker from './MetaPixelRouteTracker'
 
 // Google Tag Manager container for www.brainvare.com (loads GA4 G-9LEGVC68QT).
 // Lives in the public layout so /admin pages are not tracked.
 const GTM_ID = 'GTM-KXGHQ9G4'
+// Meta (Facebook) Pixel for ads tracking.
+const META_PIXEL_ID = '1500810258860526'
 
 export default function PublicLayout({ children }) {
   return (
@@ -22,6 +25,28 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           style={{ display: 'none', visibility: 'hidden' }}
         />
       </noscript>
+      <Script id="meta-pixel" strategy="afterInteractive">
+        {`!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '${META_PIXEL_ID}');
+fbq('track', 'PageView');`}
+      </Script>
+      <noscript>
+        <img
+          height="1"
+          width="1"
+          style={{ display: 'none' }}
+          alt=""
+          src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+        />
+      </noscript>
+      <MetaPixelRouteTracker />
       {children}
     </>
   )
