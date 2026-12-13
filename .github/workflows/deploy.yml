@@ -36,6 +36,6 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: b2ad9afaa0ca142310b31fc113326409
           projectName: brainvare-site
-          directory: dist
+          directory: out
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
           branch: ${{ github.ref_name }}
