@@ -8,6 +8,7 @@ const ApplicationForm = ({ job, onClose }) => {
     const { addApplication } = useCareers();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
+    const [submitError, setSubmitError] = useState('');
     const [form, setForm] = useState({
         fullName: '', email: '', phone: '', currentRole: '',
         experience: '', portfolio: '', linkedin: '',
@@ -28,16 +29,19 @@ const ApplicationForm = ({ job, onClose }) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setIsSubmitting(true);
-        await new Promise(r => setTimeout(r, 800));
-        addApplication({
-            ...form,
-            jobId: job.id,
-            jobTitle: job.title,
-            appliedDate: new Date().toISOString(),
-            status: 'new'
-        });
-        setIsSubmitting(false);
-        setIsSuccess(true);
+        setSubmitError('');
+        try {
+            await addApplication({
+                ...form,
+                jobId: job.id,
+                jobTitle: job.title,
+            });
+            setIsSuccess(true);
+        } catch {
+            setSubmitError('Sorry, your application could not be sent. Please try again, or email care@brainvare.com.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -189,6 +193,10 @@ const ApplicationForm = ({ job, onClose }) => {
                                 <option value="Other">Other</option>
                             </select>
                         </div>
+
+                        {submitError && (
+                            <p role="alert" className="text-sm text-red-400">{submitError}</p>
+                        )}
 
                         <button type="submit" disabled={isSubmitting}
                             className="w-full py-4 bg-brand-red text-white font-bold rounded-xl hover:bg-red-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base">

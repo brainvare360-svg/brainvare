@@ -12,3 +12,5 @@ out
 # .env.production and .env.development are intentionally tracked in Git
 # Cloudflare Pages reads them at build time
 .DS_Store
+.dev.vars
+.wrangler

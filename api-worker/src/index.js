@@ -283,14 +283,60 @@ app.put('/careers', requireAuth, async (c) => {
     return c.json({ success: true });
 });
 
-app.get('/applications', async (c) => {
-    const obj = await c.env.BUCKET.get(APPLICATIONS_KEY);
-    if (!obj) return c.json({ items: [] });
-    const data = await obj.text();
-    return c.json(JSON.parse(data));
+async function readApplications(env) {
+    const obj = await env.BUCKET.get(APPLICATIONS_KEY);
+    if (!obj) return { items: [] };
+    const data = JSON.parse(await obj.text());
+    return { items: Array.isArray(data.items) ? data.items : [] };
+}
+
+// Admin only: applications contain applicants' personal details.
+app.get('/applications', requireAuth, async (c) => {
+    return c.json(await readApplications(c.env));
 });
 
-app.put('/applications', async (c) => {
+// Public: a candidate submits one application. Only known fields are kept.
+const APPLICATION_FIELDS = [
+    'fullName', 'email', 'phone', 'currentRole', 'experience', 'portfolio',
+    'linkedin', 'coverLetter', 'resumeLink', 'availability', 'expectedSalary',
+    'howDidYouHear', 'jobId', 'jobTitle',
+];
+
+app.post('/applications', async (c) => {
+    let body;
+    try {
+        body = await c.req.json();
+    } catch {
+        return c.json({ error: 'Invalid JSON' }, 400);
+    }
+
+    const application = {};
+    for (const field of APPLICATION_FIELDS) {
+        const value = body?.[field];
+        if (value === undefined || value === null) continue;
+        const limit = field === 'coverLetter' ? 5000 : 500;
+        application[field] = String(value).slice(0, limit);
+    }
+
+    if (!application.fullName || !application.email || !application.jobId) {
+        return c.json({ error: 'Full name, email, and job are required' }, 400);
+    }
+
+    application.id = `app${Date.now()}${Math.random().toString(36).slice(2, 6)}`;
+    application.appliedDate = new Date().toISOString();
+    application.status = 'new';
+
+    const data = await readApplications(c.env);
+    data.items.unshift(application);
+    await c.env.BUCKET.put(APPLICATIONS_KEY, JSON.stringify(data), {
+        httpMetadata: { contentType: 'application/json' },
+    });
+
+    return c.json({ success: true, id: application.id });
+});
+
+// Admin only: save status changes and deletions.
+app.put('/applications', requireAuth, async (c) => {
     const body = await c.req.text();
     JSON.parse(body);
     await c.env.BUCKET.put(APPLICATIONS_KEY, body, {

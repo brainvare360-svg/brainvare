@@ -55,6 +55,12 @@ const defaultCareers = [
     }
 ];
 
+// Admin requests must carry the login token issued by /auth/login.
+const authHeaders = () => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('brainvare_auth_token') : null;
+    return token ? { 'Authorization': `Bearer ${token}` } : {};
+};
+
 const CareersContext = createContext();
 
 export const useCareers = () => useContext(CareersContext);
@@ -92,7 +98,7 @@ export const CareersProvider = ({ children }) => {
         if (hasFetchedApps.current) return;
         hasFetchedApps.current = true;
         try {
-            const res = await fetch(`${API_URL}/applications`);
+            const res = await fetch(`${API_URL}/applications`, { headers: authHeaders() });
             if (res.ok) {
                 const data = await res.json();
                 if (data.items && Array.isArray(data.items)) {
@@ -114,7 +120,7 @@ export const CareersProvider = ({ children }) => {
             try {
                 await fetch(`${API_URL}/careers`, {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', ...authHeaders() },
                     body: JSON.stringify({ items: careersData }),
                 });
             } catch (error) {
@@ -131,7 +137,7 @@ export const CareersProvider = ({ children }) => {
             try {
                 await fetch(`${API_URL}/applications`, {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', ...authHeaders() },
                     body: JSON.stringify({ items: applications }),
                 });
             } catch (error) {
@@ -157,10 +163,15 @@ export const CareersProvider = ({ children }) => {
     };
 
     // Application CRUD
-    const addApplication = (app) => {
-        const newApp = { ...app, id: `app${Date.now()}` };
-        setApplications(prev => [newApp, ...prev]);
-        return newApp;
+    // Public: send one application to the server (the full list is admin-only).
+    const addApplication = async (app) => {
+        const res = await fetch(`${API_URL}/applications`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(app),
+        });
+        if (!res.ok) throw new Error('Failed to submit application');
+        return res.json();
     };
 
     const updateApplication = (id, updates) => {
