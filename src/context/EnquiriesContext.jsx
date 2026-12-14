@@ -46,10 +46,11 @@ export const EnquiriesProvider = ({ children }) => {
     // Add a new enquiry (public — contact form)
     const addEnquiry = async (enquiryData) => {
         try {
+            const { meta, ...fields } = enquiryData;
             const res = await fetch(`${API_URL}/enquiries`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(enquiryData),
+                body: JSON.stringify({ ...fields, meta }),
             });
             if (!res.ok) throw new Error('Failed to submit enquiry');
             const data = await res.json();
@@ -57,7 +58,7 @@ export const EnquiriesProvider = ({ children }) => {
             // Add to local state if admin is viewing
             const newEnquiry = {
                 id: data.id,
-                ...enquiryData,
+                ...fields,
                 status: 'new',
                 created_at: new Date().toISOString(),
             };

@@ -1,21 +1,16 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { trackPageView } from '../../src/lib/metaPixel'
 
-// The base pixel tracks the first PageView; this tracks in-app route changes.
+// Sends a PageView (browser pixel + Conversions API) on first load and on
+// every in-app route change.
 export default function MetaPixelRouteTracker() {
   const pathname = usePathname()
-  const isFirst = useRef(true)
 
   useEffect(() => {
-    if (isFirst.current) {
-      isFirst.current = false
-      return
-    }
-    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
-      window.fbq('track', 'PageView')
-    }
+    trackPageView()
   }, [pathname])
 
   return null

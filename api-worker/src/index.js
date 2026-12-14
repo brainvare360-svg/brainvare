@@ -75,6 +75,53 @@ async function sha256(str) {
     return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// ─── Meta Conversions API ────────────────────────────────
+// Server-side copies of pixel events. Each carries the same event_id as the
+// browser event so Meta counts it once. Needs secret META_CAPI_TOKEN; without
+// it nothing is sent. Optional META_TEST_EVENT_CODE routes events to the
+// Test events tab while setting up.
+const META_PIXEL_ID = '1500810258860526';
+const META_API_VERSION = 'v21.0';
+
+function metaUserData(c, extra = {}) {
+    const user = {
+        client_ip_address: c.req.header('CF-Connecting-IP') || undefined,
+        client_user_agent: c.req.header('User-Agent') || undefined,
+        ...extra,
+    };
+    for (const key of Object.keys(user)) if (!user[key]) delete user[key];
+    return user;
+}
+
+async function hashForMeta(value) {
+    if (!value) return undefined;
+    const normalized = String(value).trim().toLowerCase();
+    return normalized ? [await sha256(normalized)] : undefined;
+}
+
+function sendMetaEvent(c, event) {
+    const token = c.env.META_CAPI_TOKEN;
+    if (!token) return;
+    const payload = {
+        data: [{ action_source: 'website', event_time: Math.floor(Date.now() / 1000), ...event }],
+    };
+    if (c.env.META_TEST_EVENT_CODE) payload.test_event_code = c.env.META_TEST_EVENT_CODE;
+    const url = `https://graph.facebook.com/${META_API_VERSION}/${META_PIXEL_ID}/events?access_token=${encodeURIComponent(token)}`;
+    const send = fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+    }).then(async (res) => {
+        if (!res.ok) console.error('Meta CAPI error', res.status, await res.text());
+    }).catch((err) => console.error('Meta CAPI request failed', err));
+    // Don't make the visitor wait for Meta.
+    c.executionCtx.waitUntil(send);
+}
+
+function cleanMetaField(value, max = 500) {
+    return typeof value === 'string' && value ? value.slice(0, max) : undefined;
+}
+
 // ─── Auth Middleware ─────────────────────────────────────
 async function requireAuth(c, next) {
     const authHeader = c.req.header('Authorization');
@@ -167,7 +214,7 @@ app.get('/enquiries', requireAuth, async (c) => {
 });
 
 app.post('/enquiries', async (c) => {
-    const { name, email, subject, message } = await c.req.json();
+    const { name, email, subject, message, meta } = await c.req.json();
 
     if (!name || !email || !message) {
         return c.json({ error: 'Name, email, and message are required' }, 400);
@@ -179,6 +226,21 @@ app.post('/enquiries', async (c) => {
     await c.env.DB.prepare(
         'INSERT INTO enquiries (id, name, email, subject, message, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
     ).bind(id, name, email, subject || '', message, 'new', created_at).run();
+
+    // Lead event for Meta, with hashed contact details for matching.
+    const [firstName, ...rest] = String(name).trim().split(/\s+/);
+    sendMetaEvent(c, {
+        event_name: 'Lead',
+        event_id: cleanMetaField(meta?.eventId, 100) || `lead-${id}`,
+        event_source_url: cleanMetaField(meta?.sourceUrl),
+        user_data: metaUserData(c, {
+            em: await hashForMeta(email),
+            fn: await hashForMeta(firstName),
+            ln: await hashForMeta(rest.join(' ')),
+            fbp: cleanMetaField(meta?.fbp, 200),
+            fbc: cleanMetaField(meta?.fbc, 300),
+        }),
+    });
 
     return c.json({ success: true, id });
 });
@@ -343,6 +405,36 @@ app.put('/applications', requireAuth, async (c) => {
         httpMetadata: { contentType: 'application/json' },
     });
     return c.json({ success: true });
+});
+
+// ═══════════════════════════════════════════════════════════
+// META CONVERSIONS API (browser → server copies of pixel events)
+// ═══════════════════════════════════════════════════════════
+
+const META_PUBLIC_EVENTS = new Set(['PageView']);
+
+app.post('/meta/event', async (c) => {
+    let body;
+    try {
+        body = await c.req.json();
+    } catch {
+        return c.json({ error: 'Invalid JSON' }, 400);
+    }
+    const eventName = body?.eventName;
+    const eventId = cleanMetaField(body?.eventId, 100);
+    if (!META_PUBLIC_EVENTS.has(eventName) || !eventId) {
+        return c.json({ error: 'Unsupported event' }, 400);
+    }
+    sendMetaEvent(c, {
+        event_name: eventName,
+        event_id: eventId,
+        event_source_url: cleanMetaField(body.sourceUrl),
+        user_data: metaUserData(c, {
+            fbp: cleanMetaField(body.fbp, 200),
+            fbc: cleanMetaField(body.fbc, 300),
+        }),
+    });
+    return c.body(null, 204);
 });
 
 // ═══════════════════════════════════════════════════════════

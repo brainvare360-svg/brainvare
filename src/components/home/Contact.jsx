@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowRight, Mail, MapPin, Phone, CheckCircle, Loader2 } from 'lucide-react';
 import { useEnquiries } from '../../context/EnquiriesContext';
+import { newMetaEventId, metaContext, trackBrowserEvent } from '../../lib/metaPixel';
 
 const Contact = () => {
     const { addEnquiry } = useEnquiries();
@@ -44,14 +45,16 @@ const Contact = () => {
         await new Promise(resolve => setTimeout(resolve, 500));
 
         try {
-            console.log('Contact form: submitting enquiry...', formData);
-            const result = addEnquiry({
+            const leadEventId = newMetaEventId('lead');
+            await addEnquiry({
                 name: formData.name,
                 email: formData.email,
                 subject: formData.subject || 'No Subject',
-                message: formData.message
+                message: formData.message,
+                meta: metaContext(leadEventId),
             });
-            console.log('Contact form: enquiry submitted, result:', result);
+            // Same ID as the server's Lead event, so Meta counts it once.
+            trackBrowserEvent('Lead', leadEventId);
 
             setIsSuccess(true);
             setFormData({ name: '', email: '', subject: '', message: '' });
