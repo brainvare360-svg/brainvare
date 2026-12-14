@@ -122,6 +122,56 @@ function cleanMetaField(value, max = 500) {
     return typeof value === 'string' && value ? value.slice(0, max) : undefined;
 }
 
+// ─── Email alerts (Resend) ───────────────────────────────
+// Emails the team when an enquiry or job application arrives. Needs secret
+// RESEND_API_KEY; without it nothing is sent. Optional vars: ALERT_EMAIL
+// (comma-separated recipients) and ALERT_FROM (a sender on a domain
+// verified in Resend; defaults to Resend's shared test sender).
+const DEFAULT_ALERT_EMAIL = 'care@brainvare.com';
+const DEFAULT_ALERT_FROM = 'Brainvare Website <onboarding@resend.dev>';
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function alertHtml(heading, rows, footerLink) {
+    const body = rows
+        .filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== '')
+        .map(([label, value]) => `
+            <tr>
+              <td style="padding:8px 12px;color:#666;font-size:13px;vertical-align:top;white-space:nowrap">${escapeHtml(label)}</td>
+              <td style="padding:8px 12px;color:#111;font-size:14px;white-space:pre-wrap">${escapeHtml(value)}</td>
+            </tr>`)
+        .join('');
+    return `
+      <div style="font-family:Arial,sans-serif;max-width:600px">
+        <div style="background:#c62828;color:#fff;padding:16px 20px;font-size:18px;font-weight:bold">${escapeHtml(heading)}</div>
+        <table style="border-collapse:collapse;width:100%;background:#fafafa">${body}</table>
+        <p style="font-size:13px;color:#666;padding:12px 4px">
+          <a href="${footerLink}" style="color:#c62828">Open in Brainvare admin</a>
+        </p>
+      </div>`;
+}
+
+function sendAlert(c, { subject, html, replyTo }) {
+    const key = c.env.RESEND_API_KEY;
+    if (!key) return;
+    const to = (c.env.ALERT_EMAIL || DEFAULT_ALERT_EMAIL).split(',').map(s => s.trim()).filter(Boolean);
+    const payload = { from: c.env.ALERT_FROM || DEFAULT_ALERT_FROM, to, subject, html };
+    if (replyTo && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyTo)) payload.reply_to = replyTo;
+    const send = fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+    }).then(async (res) => {
+        if (!res.ok) console.error('Alert email failed', res.status, await res.text());
+    }).catch((err) => console.error('Alert email request failed', err));
+    // Don't make the visitor wait for the email.
+    c.executionCtx.waitUntil(send);
+}
+
 // ─── Auth Middleware ─────────────────────────────────────
 async function requireAuth(c, next) {
     const authHeader = c.req.header('Authorization');
@@ -226,6 +276,18 @@ app.post('/enquiries', async (c) => {
     await c.env.DB.prepare(
         'INSERT INTO enquiries (id, name, email, subject, message, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
     ).bind(id, name, email, subject || '', message, 'new', created_at).run();
+
+    sendAlert(c, {
+        subject: `New enquiry: ${String(subject || 'No subject').slice(0, 80)} (${String(name).slice(0, 60)})`,
+        replyTo: email,
+        html: alertHtml('New website enquiry', [
+            ['Name', name],
+            ['Email', email],
+            ['Subject', subject],
+            ['Message', message],
+            ['Received', new Date(created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })],
+        ], 'https://www.brainvare.com/admin/enquiries'),
+    });
 
     // Lead event for Meta, with hashed contact details for matching.
     const [firstName, ...rest] = String(name).trim().split(/\s+/);
@@ -392,6 +454,27 @@ app.post('/applications', async (c) => {
     data.items.unshift(application);
     await c.env.BUCKET.put(APPLICATIONS_KEY, JSON.stringify(data), {
         httpMetadata: { contentType: 'application/json' },
+    });
+
+    sendAlert(c, {
+        subject: `New job application: ${String(application.jobTitle || 'Unknown role').slice(0, 60)} (${application.fullName.slice(0, 60)})`,
+        replyTo: application.email,
+        html: alertHtml('New job application', [
+            ['Role', application.jobTitle],
+            ['Name', application.fullName],
+            ['Email', application.email],
+            ['Phone', application.phone],
+            ['Current role', application.currentRole],
+            ['Experience (years)', application.experience],
+            ['Availability', application.availability],
+            ['Expected salary', application.expectedSalary],
+            ['Portfolio', application.portfolio],
+            ['Résumé', application.resumeLink],
+            ['LinkedIn', application.linkedin],
+            ['How they heard', application.howDidYouHear],
+            ['Cover letter', application.coverLetter],
+            ['Received', new Date(application.appliedDate).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })],
+        ], 'https://www.brainvare.com/admin/careers'),
     });
 
     return c.json({ success: true, id: application.id });
