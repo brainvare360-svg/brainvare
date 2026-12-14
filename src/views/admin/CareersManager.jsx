@@ -163,7 +163,24 @@ const CareersManager = () => {
                                                     <div className="flex items-center gap-3">
                                                         <h3 className="text-base font-bold text-white">{job.title}</h3>
                                                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusColors[job.status] || ''}`}>{job.status}</span>
-                                                        <span className="text-xs text-gray-500">{applications.filter(a => a.jobId === job.id).length} applicants</span>
+                                                        {(() => {
+                                                            const count = applications.filter(a => a.jobId === job.id).length;
+                                                            if (count === 0) return <span className="text-xs text-gray-500">0 applicants</span>;
+                                                            return (
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={(e) => {
+                                                                        e.stopPropagation();
+                                                                        setFilterStatus('all');
+                                                                        setFilterJob(job.id);
+                                                                        setActiveTab('applications');
+                                                                    }}
+                                                                    className="text-xs text-brand-red hover:text-red-400 underline underline-offset-2"
+                                                                >
+                                                                    {count} {count === 1 ? 'applicant' : 'applicants'} →
+                                                                </button>
+                                                            );
+                                                        })()}
                                                     </div>
                                                     <p className="text-xs text-gray-400 mt-0.5">{job.type} · {job.location} · Posted {job.postedDate}</p>
                                                 </div>
