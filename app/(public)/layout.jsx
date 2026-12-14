@@ -46,6 +46,13 @@ fbq('init', '${META_PIXEL_ID}');`}
         />
       </noscript>
       <MetaPixelRouteTracker />
+      {/* Varthaanam website chat. Loads when the browser is idle so it doesn't slow the page. */}
+      <Script
+        id="varthaanam-chat"
+        src="https://chat.varthaanam.com/v1/loader.js"
+        data-site="wk_53bd304ff76ab282cb671efe208dd68a"
+        strategy="lazyOnload"
+      />
       {children}
     </>
   )

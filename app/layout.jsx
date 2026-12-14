@@ -46,6 +46,10 @@ export const metadata = {
     icon: '/favicon.png',
     apple: '/favicon.png',
   },
+  // Ownership check for the Varthaanam website chat.
+  other: {
+    'varthaanam-site-verification': 'a9ee0b4b61358533b5dfbacb22366007',
+  },
 }
 
 export const viewport = {
