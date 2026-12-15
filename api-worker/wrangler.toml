@@ -22,3 +22,8 @@ bucket_name = "brainvare-cdn"
 # - ADMIN_EMAIL
 # - ADMIN_PASSWORD_HASH
 # - JWT_SECRET
+
+# ── Email alerts (Resend; brainvare.com verified) ───────
+[vars]
+ALERT_FROM = "Brainvare Website <alerts@brainvare.com>"
+ALERT_EMAIL = "care@brainvare.com"
