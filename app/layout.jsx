@@ -39,9 +39,6 @@ export const metadata = {
     description: 'AI-first creative studio integrating data, design, and technology.',
     images: ['/logo.png'],
   },
-  alternates: {
-    canonical: 'https://www.brainvare.com/',
-  },
   icons: {
     icon: '/favicon.png',
     apple: '/favicon.png',
