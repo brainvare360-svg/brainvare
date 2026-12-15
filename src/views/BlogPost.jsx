@@ -229,7 +229,7 @@ const BlogPost = () => {
                         <div className="mt-12 p-8 bg-gradient-to-br from-brand-red/10 to-purple-500/5 border border-brand-red/20 rounded-2xl text-center">
                             <h3 className="text-2xl font-bold text-white mb-3">Ready to Transform Your Marketing with AI?</h3>
                             <p className="text-gray-400 mb-6 max-w-lg mx-auto">Let Brainvare's AI-first team build marketing systems that deliver measurable results. Book a free strategy call today.</p>
-                            <Link href="/contact"
+                            <Link href="/#contact"
                                 className="inline-flex items-center gap-2 px-8 py-3 bg-brand-red text-white font-semibold rounded-full hover:bg-red-600 transition-colors"
                                 id="cta-contact"
                             >
