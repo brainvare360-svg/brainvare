@@ -72,7 +72,7 @@ const Footer = () => {
                     <div className="flex space-x-6 mt-4 md:mt-0">
                         <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
                         <button type="button" onClick={openCookieSettings} className="hover:text-white transition-colors">Cookie settings</button>
-                        <a href="mailto:care@brainvare.com?subject=Terms%20of%20Service%20Request" className="hover:text-white transition-colors">Terms of Service</a>
+                        <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
                     </div>
                 </div>
             </div>

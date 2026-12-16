@@ -41,13 +41,27 @@ const ReelCard = ({ item, onClick }) => {
             className="relative w-[140px] sm:w-[160px] md:w-[200px] aspect-[9/16] rounded-lg overflow-hidden bg-gray-900 border border-white/10 cursor-pointer shadow-lg group opacity-90 transition-all flex-shrink-0"
             onClick={onClick}
         >
-            <video
-                src={`${item.video}#t=0.5`}
-                muted
-                playsInline
-                preload="metadata"
-                className="w-full h-full object-cover"
-            />
+            {item.poster ? (
+                // Lightweight still image (~17 KB); the video only loads when the reel is opened.
+                <img
+                    src={item.poster}
+                    alt="Brainvare reel"
+                    loading="lazy"
+                    decoding="async"
+                    width={400}
+                    height={711}
+                    className="w-full h-full object-cover"
+                />
+            ) : (
+                // Reels added before a poster exists fall back to the first frame of the video.
+                <video
+                    src={`${item.video}#t=0.5`}
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-cover"
+                />
+            )}
             {/* Play Icon Overlay */}
             <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/10 transition-colors">
                 <div className="w-10 h-10 md:w-14 md:h-14 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center group-hover:bg-white/40 group-hover:scale-110 transition-all">
@@ -90,6 +104,7 @@ const FullScreenPlayer = ({ video, onClose }) => {
                 <video
                     ref={videoRef}
                     src={video.video}
+                    poster={video.poster}
                     autoPlay
                     loop
                     muted={isMuted}
@@ -149,6 +164,7 @@ const ReelsWall = () => {
         const mappedList = reelsData.map((item, i) => ({
             id: i,
             video: item.video,
+            poster: item.poster,
             instagram: item.instagram,
         }));
         
