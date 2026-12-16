@@ -35,7 +35,7 @@ export const projects = [
         ],
         fonts: ['Intervogue Soft Alt-Black', 'Helvetica', 'Malayalam display'],
         cover: '/work/highstreet-cinemas/cover.webp',
-        card: '/work/highstreet-cinemas/variations.webp',
+        card: '/work/highstreet-cinemas/cover.webp',
         gallery: [
             { src: '/work/highstreet-cinemas/logo.webp', caption: 'Logo composition — the film-strip “H”', wide: true },
             { src: '/work/highstreet-cinemas/variations.webp', caption: 'Logo variations and favicon', wide: true },
@@ -117,7 +117,7 @@ export const projects = [
         ],
         fonts: ['Didot', 'Montserrat', 'Malayalam display'],
         cover: '/work/paars-clothing/cover.webp',
-        card: '/work/paars-clothing/variations.webp',
+        card: '/work/paars-clothing/cover.webp',
         gallery: [
             { src: '/work/paars-clothing/logo.webp', caption: 'Logo composition and spacing', wide: true },
             { src: '/work/paars-clothing/variations.webp', caption: 'Logo variations and favicon', wide: true },
