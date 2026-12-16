@@ -5,7 +5,9 @@ export const metadata = {
   alternates: { canonical: 'https://www.brainvare.com/privacy' },
 }
 
-const LAST_UPDATED = '15 December 2026'
+import CookieSettingsLink from './CookieSettingsLink'
+
+const LAST_UPDATED = '17 December 2026'
 
 const Section = ({ id, title, children }) => (
   <section id={id} className="scroll-mt-28">
@@ -117,9 +119,19 @@ export default function PrivacyPage() {
 
           <Section id="cookies" title="Cookies">
             <p>
-              Cookies are small files stored in your browser. We use cookies set by Google Analytics and Meta to
-              measure visits and ad performance. You can block or delete cookies in your browser settings; the website
-              will still work, but our measurement will be less accurate.
+              Cookies are small files stored in your browser. When you first visit, we ask which cookies you allow.
+              Until you choose, only essential cookies are used.
+            </p>
+            <List
+              items={[
+                'Essential: needed for the website and chat to work. Always on.',
+                'Analytics (Google Analytics): how visitors use the site, so we can improve it.',
+                'Marketing (Meta Pixel and Conversions API): measuring and improving our ads on Facebook and Instagram. Only with this choice do we share your hashed email and name with Meta when you send the contact form.',
+              ]}
+            />
+            <p>
+              You can change your choice at any time with <CookieSettingsLink /> (also in the footer of every
+              page). You can also block or delete cookies in your browser settings.
             </p>
           </Section>
 

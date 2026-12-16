@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Instagram, Linkedin, Twitter } from 'lucide-react';
+import { openCookieSettings } from '../../lib/consent';
 
 const Footer = () => {
     return (
@@ -70,6 +71,7 @@ const Footer = () => {
                     <p>© {new Date().getFullYear()} Brainvare. All rights reserved.</p>
                     <div className="flex space-x-6 mt-4 md:mt-0">
                         <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+                        <button type="button" onClick={openCookieSettings} className="hover:text-white transition-colors">Cookie settings</button>
                         <a href="mailto:care@brainvare.com?subject=Terms%20of%20Service%20Request" className="hover:text-white transition-colors">Terms of Service</a>
                     </div>
                 </div>

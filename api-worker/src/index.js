@@ -290,8 +290,9 @@ app.post('/enquiries', async (c) => {
     });
 
     // Lead event for Meta, with hashed contact details for matching.
+    // Only when the visitor allowed marketing cookies (the site sends meta.consent).
     const [firstName, ...rest] = String(name).trim().split(/\s+/);
-    sendMetaEvent(c, {
+    if (meta?.consent === true) sendMetaEvent(c, {
         event_name: 'Lead',
         event_id: cleanMetaField(meta?.eventId, 100) || `lead-${id}`,
         event_source_url: cleanMetaField(meta?.sourceUrl),
@@ -508,6 +509,8 @@ app.post('/meta/event', async (c) => {
     if (!META_PUBLIC_EVENTS.has(eventName) || !eventId) {
         return c.json({ error: 'Unsupported event' }, 400);
     }
+    // No marketing consent: accept the request but forward nothing to Meta.
+    if (body.consent !== true) return c.body(null, 204);
     sendMetaEvent(c, {
         event_name: eventName,
         event_id: eventId,

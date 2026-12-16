@@ -2,6 +2,8 @@
 // Each event gets one ID that is used by both the browser pixel and the
 // server copy, so Meta counts it once ("deduplication").
 
+import { hasMarketingConsent } from './consent';
+
 const API_URL = 'https://brainvare-api.brainvare.workers.dev';
 
 export function newMetaEventId(prefix) {
@@ -18,8 +20,11 @@ function readCookie(name) {
 }
 
 // Browser identifiers Meta uses to match server events to ad clicks.
+// Returns undefined without marketing consent, so nothing is shared with Meta.
 export function metaContext(eventId) {
+    if (!hasMarketingConsent()) return undefined;
     return {
+        consent: true,
         eventId,
         sourceUrl: typeof window !== 'undefined' ? window.location.href : undefined,
         fbp: readCookie('_fbp'),
@@ -42,6 +47,8 @@ export function trackBrowserEvent(eventName, eventId, params = {}) {
 export function trackPageView() {
     const eventId = newMetaEventId('pv');
     trackBrowserEvent('PageView', eventId);
+    // Server copy only with marketing consent (the pixel itself holds events while consent is revoked).
+    if (!hasMarketingConsent()) return;
     // Give the pixel a moment to set the _fbp cookie before reading it.
     setTimeout(() => {
         const body = JSON.stringify({ eventName: 'PageView', ...metaContext(eventId) });
