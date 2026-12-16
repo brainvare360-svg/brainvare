@@ -187,25 +187,111 @@ async function requireAuth(c, next) {
     }
 }
 
+// ─── Login protection ────────────────────────────────────
+// 1. Attempt limits: 5 failed logins per IP address in 15 minutes, then
+//    that address is blocked until the window passes (stored in KV).
+// 2. Password storage: salted PBKDF2-SHA256 (100,000 rounds) instead of a
+//    single unsalted SHA-256. ADMIN_PASSWORD_HASH may hold either format; an
+//    old SHA-256 value still works and is upgraded to PBKDF2 (kept in KV) on
+//    the next successful login. Setting a new ADMIN_PASSWORD_HASH secret
+//    always takes over from the upgraded copy.
+const LOGIN_MAX_FAILS_PER_IP = 5;
+const LOGIN_WINDOW_SECONDS = 15 * 60;
+const PBKDF2_ITERATIONS = 100000; // the maximum Cloudflare Workers allows
+const UPGRADED_HASH_KEY = 'auth:admin_password_hash';
+
+function timingSafeEqual(a, b) {
+    a = String(a ?? ''); b = String(b ?? '');
+    let diff = a.length ^ b.length;
+    const len = Math.max(a.length, b.length);
+    for (let i = 0; i < len; i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+    return diff === 0;
+}
+
+const toHex = (buf) => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+const fromHex = (hex) => new Uint8Array(hex.match(/.{2}/g).map(h => parseInt(h, 16)));
+
+async function pbkdf2Hex(password, saltHex, iterations) {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits(
+        { name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(saltHex), iterations },
+        key, 256,
+    );
+    return toHex(bits);
+}
+
+async function makePasswordHash(password) {
+    const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+    return `pbkdf2$${PBKDF2_ITERATIONS}$${salt}$${await pbkdf2Hex(password, salt, PBKDF2_ITERATIONS)}`;
+}
+
+async function verifyPassword(password, stored) {
+    if (!stored) return false;
+    if (stored.startsWith('pbkdf2$')) {
+        const [, iter, salt, hash] = stored.split('$');
+        return timingSafeEqual(await pbkdf2Hex(password, salt, parseInt(iter, 10)), hash);
+    }
+    return timingSafeEqual(await sha256(password), stored); // legacy SHA-256
+}
+
+// The hash to check against: the upgraded PBKDF2 copy if it was made from the
+// current secret, otherwise the secret itself.
+async function currentPasswordHash(env) {
+    const secret = env.ADMIN_PASSWORD_HASH || '';
+    const upgraded = await env.KV.get(UPGRADED_HASH_KEY, 'json');
+    if (upgraded?.hash && upgraded.source === await sha256(secret)) return { hash: upgraded.hash, secret };
+    return { hash: secret, secret };
+}
+
+async function failedLogins(env, ip) {
+    return parseInt(await env.KV.get(`auth:fail:${ip}`) || '0', 10);
+}
+
 // ═══════════════════════════════════════════════════════════
 // AUTH ROUTES
 // ═══════════════════════════════════════════════════════════
 
 app.post('/auth/login', async (c) => {
-    const { email, password } = await c.req.json();
+    const ip = c.req.header('CF-Connecting-IP') || 'unknown';
+    const fails = await failedLogins(c.env, ip);
+    if (fails >= LOGIN_MAX_FAILS_PER_IP) {
+        return c.json({ error: 'Too many failed attempts. Please wait 15 minutes and try again.' }, 429);
+    }
+
+    let body;
+    try {
+        body = await c.req.json();
+    } catch {
+        return c.json({ error: 'Email and password required' }, 400);
+    }
+    const { email, password } = body || {};
     if (!email || !password) {
         return c.json({ error: 'Email and password required' }, 400);
     }
 
-    // Check email
-    if (email !== c.env.ADMIN_EMAIL) {
-        return c.json({ error: 'Invalid credentials' }, 401);
+    // Check both email and password every time, so timing doesn't reveal which was wrong.
+    const { hash, secret } = await currentPasswordHash(c.env);
+    const emailOk = timingSafeEqual(String(email).trim().toLowerCase(), String(c.env.ADMIN_EMAIL || '').trim().toLowerCase());
+    const passwordOk = await verifyPassword(String(password), hash);
+
+    if (!emailOk || !passwordOk) {
+        await c.env.KV.put(`auth:fail:${ip}`, String(fails + 1), { expirationTtl: LOGIN_WINDOW_SECONDS });
+        const left = LOGIN_MAX_FAILS_PER_IP - fails - 1;
+        return c.json({
+            error: left > 0
+                ? `Invalid credentials. ${left} attempt${left === 1 ? '' : 's'} left before a 15-minute lock.`
+                : 'Too many failed attempts. Please wait 15 minutes and try again.',
+        }, left > 0 ? 401 : 429);
     }
 
-    // Check password (compare SHA-256 hash)
-    const inputHash = await sha256(password);
-    if (inputHash !== c.env.ADMIN_PASSWORD_HASH) {
-        return c.json({ error: 'Invalid credentials' }, 401);
+    if (fails > 0) await c.env.KV.delete(`auth:fail:${ip}`);
+
+    // Upgrade an old SHA-256 password hash to salted PBKDF2.
+    if (!hash.startsWith('pbkdf2$')) {
+        await c.env.KV.put(UPGRADED_HASH_KEY, JSON.stringify({
+            hash: await makePasswordHash(String(password)),
+            source: await sha256(secret),
+        }));
     }
 
     // Issue JWT (valid 24 hours)
