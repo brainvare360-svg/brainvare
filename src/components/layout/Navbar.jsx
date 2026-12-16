@@ -49,7 +49,7 @@ const Navbar = () => {
             subItems: [
                 { name: 'Selected Case Studies', path: '/work' },
                 { name: 'Showreels', path: '/' },
-                { name: 'Client Roster', path: '/work' },
+                { name: 'Client Roster', path: '/work#clients' },
             ]
         },
         {

@@ -2,8 +2,8 @@ import Work from '../../../src/views/Work'
 import { pageMetadata } from '../../seo'
 
 export const metadata = pageMetadata({
-  title: "Our Work | AI-Driven Projects & Case Studies — Brainvare",
-  description: "Explore Brainvare's portfolio of AI-driven projects — web development, brand identity, app design, and AI solutions. See how we've transformed businesses with cutting-edge technology.",
+  title: "Our Work | Branding & Marketing Case Studies — Brainvare",
+  description: "Real Brainvare client work: brand identities and guidelines for Highstreet Cinemas, Sabine Hospitals, Paars Clothing, Kaka and Nouria for Health.",
   path: '/work',
 })
 
