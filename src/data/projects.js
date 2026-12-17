@@ -4,6 +4,47 @@
 
 export const projects = [
     {
+        slug: 'smita-memorial-hospital',
+        client: 'Smita Memorial Hospital',
+        location: 'Thodupuzha, Idukki, Kerala',
+        industry: 'Healthcare — Multispeciality Hospital',
+        category: 'Website & Growth Marketing',
+        services: ['Website Redesign', 'SEO', 'Google Search Ads', 'Meta Ads', 'Video & Reels', 'Review System', 'Brand Guidelines'],
+        summary: 'A full digital rebuild for Idukki’s first NABH-accredited hospital — a new website, search and social advertising, patient-story video and a system for collecting reviews.',
+        challenge:
+            "Smita Memorial is a 300-bed tertiary-care hospital in Thodupuzha with 31 specialities, a 24×7 cath lab and emergency care. Yet many families in Idukki still assumed advanced treatment meant a journey to Kochi. The hospital needed its digital presence to match the care inside it — and to turn searches and social interest into booked appointments.",
+        approach:
+            "We redesigned smitahospital.com around how patients actually decide: find the right speciality, find the right doctor, book. Every department and all 73 consultants got their own searchable page, with appointment booking on every screen in English and Malayalam. Around the site we built the demand engine — local SEO, Google Search campaigns by department, Meta ads, patient-story reels in Malayalam, and a review system that invites happy patients to share their experience.",
+        pillars: ['Find a speciality', 'Find a doctor', 'Book in one tap', 'Trust through patient stories'],
+        deliverables: [
+            'Website redesign: home, 30+ speciality pages and a searchable doctor directory',
+            'Appointment booking and lead tracking across the site',
+            'Local SEO and search content for Thodupuzha and Idukki',
+            'Google Search campaigns by department',
+            'Meta ad campaigns and ad creatives',
+            'Patient-story videos and reels in Malayalam',
+            'Patient review collection system',
+            'Brand guideline',
+        ],
+        colours: [
+            { name: 'Deep Forest', hex: '#0B2A10' },
+            { name: 'Smita Green', hex: '#2C7629' },
+            { name: 'Leaf', hex: '#3A9536' },
+            { name: 'Smita Pink', hex: '#C44A8A' },
+            { name: 'Mint', hex: '#F3FAF2' },
+        ],
+        fonts: ['Montserrat', 'Open Sans', 'Noto Sans Malayalam'],
+        link: 'https://smitahospital.com',
+        cover: '/work/smita-memorial-hospital/website-home.webp',
+        card: '/work/smita-memorial-hospital/website-home.webp',
+        gallery: [
+            { src: '/work/smita-memorial-hospital/website-home.webp', caption: 'Redesigned home page — booking front and centre', wide: true },
+            { src: '/work/smita-memorial-hospital/website-specialities.webp', caption: 'Centres of excellence' },
+            { src: '/work/smita-memorial-hospital/website-doctors.webp', caption: 'Searchable directory of 73 consultants' },
+            { src: '/work/smita-memorial-hospital/website-videos.webp', caption: 'Infrastructure and Malayalam patient-story videos', wide: true },
+        ],
+    },
+    {
         slug: 'highstreet-cinemas',
         client: 'Highstreet Cinemas',
         owner: 'Westgreen Enterprises',

@@ -48,6 +48,9 @@ const CaseStudy = ({ project }) => {
                         <div><dt className="text-gray-500 mb-1">Client</dt><dd className="text-white">{project.client}{project.owner ? ` · ${project.owner}` : ''}</dd></div>
                         <div><dt className="text-gray-500 mb-1">Industry</dt><dd className="text-white">{project.industry}</dd></div>
                         <div><dt className="text-gray-500 mb-1">Location</dt><dd className="text-white">{project.location}</dd></div>
+                        {project.link && (
+                            <div><dt className="text-gray-500 mb-1">Website</dt><dd><a href={project.link} target="_blank" rel="noopener noreferrer" className="text-white underline underline-offset-4 decoration-brand-red hover:text-brand-red transition-colors">{project.link.replace(/^https?:\/\//, '')} ↗</a></dd></div>
+                        )}
                         <div>
                             <dt className="text-gray-500 mb-2">Services</dt>
                             <dd className="flex flex-wrap gap-2">
