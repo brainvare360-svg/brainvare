@@ -1,28 +1,16 @@
 'use client'
 
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import React from 'react';
 import SEOHead from '../components/SEOHead';
 import ProjectCard from '../components/work/ProjectCard';
 import { projects } from '../data/projects';
-
-const ParallaxColumn = ({ children }) => {
-    const ref = useRef(null);
-    const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-    const y = useTransform(scrollYProgress, [0, 1], [0, -100]);
-    return (
-        <motion.div ref={ref} style={{ y }} className="flex flex-col gap-12 mt-12">
-            {children}
-        </motion.div>
-    );
-};
 
 const Work = () => {
     return (
         <>
             <SEOHead
                 title="Our Work | Branding & Marketing Case Studies — Brainvare"
-                description="Real Brainvare client work: brand identities and guidelines for Highstreet Cinemas, Sabine Hospitals, Paars Clothing, Kaka and Nouria for Health."
+                description="Real Brainvare client work: Smita Memorial Hospital’s website and growth marketing, plus brand identities for Highstreet Cinemas, Sabine Hospitals, Paars Clothing, Kaka and Nouria for Health."
                 canonical="https://www.brainvare.com/work"
                 keywords="branding agency Kerala, brand identity case study, logo design Kerala, brand guidelines, hospital branding, cinema branding"
                 breadcrumbs={[
@@ -47,26 +35,13 @@ const Work = () => {
                     <div className="max-w-2xl mb-16">
                         <h1 className="text-4xl md:text-5xl font-bold tracking-tighter mb-4 text-white">Selected Work</h1>
                         <p className="text-gray-400">
-                            Brand identities, guidelines and the real-world pieces that bring them to life — for hospitals, cinemas, fashion, jewellery and healthcare platforms.
+                            Websites, growth marketing and brand identities — and the real-world pieces that bring them to life — for hospitals, cinemas, fashion, jewellery and healthcare platforms.
                         </p>
                     </div>
 
-                    <div className="hidden md:grid grid-cols-2 gap-8 items-start">
-                        <div className="flex flex-col gap-12">
-                            {projects.filter((_, i) => i % 2 === 0).map((project, i) => (
-                                <ProjectCard key={project.slug} project={project} priority={i === 0} />
-                            ))}
-                        </div>
-                        <ParallaxColumn>
-                            {projects.filter((_, i) => i % 2 === 1).map((project) => (
-                                <ProjectCard key={project.slug} project={project} />
-                            ))}
-                        </ParallaxColumn>
-                    </div>
-
-                    <div className="grid md:hidden grid-cols-1 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         {projects.map((project, i) => (
-                            <ProjectCard key={project.slug} project={project} priority={i === 0} />
+                            <ProjectCard key={project.slug} project={project} priority={i < 2} />
                         ))}
                     </div>
 

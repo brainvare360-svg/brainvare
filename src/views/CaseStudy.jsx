@@ -35,7 +35,7 @@ const CaseStudy = ({ project }) => {
 
                 <div className="rounded-3xl overflow-hidden mb-16 md:mb-24 bg-neutral-900">
                     {project.cover ? (
-                        <img src={project.cover} alt={`${project.client} brand identity by Brainvare`} width={1600} height={900} className="w-full h-auto max-h-[80vh] object-contain mx-auto" />
+                        <img src={project.cover} alt={`${project.client} — ${project.category.toLowerCase()} work by Brainvare`} width={1600} height={1200} className="w-full h-auto max-h-[80vh] object-contain mx-auto" />
                     ) : (
                         <div className="aspect-[16/9] flex items-center justify-center p-8" style={{ background: `linear-gradient(135deg, ${b || a} 0%, ${a} 55%, ${c || a} 100%)` }}>
                             <p className="text-white text-3xl md:text-6xl font-bold tracking-tight text-center max-w-4xl leading-tight">“{project.quote}”</p>

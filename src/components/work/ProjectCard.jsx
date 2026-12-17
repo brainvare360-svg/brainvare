@@ -6,7 +6,7 @@ const PaletteArt = ({ project }) => {
     const [a, b, c] = project.colours.map((c) => c.hex);
     return (
         <div
-            className="absolute inset-0 flex items-center justify-center p-10"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-6 p-10"
             style={{ background: `linear-gradient(135deg, ${b || a} 0%, ${a} 55%, ${c || a} 100%)` }}
         >
             {project.quote && (
@@ -14,6 +14,11 @@ const PaletteArt = ({ project }) => {
                     “{project.quote}”
                 </p>
             )}
+            <div className="flex gap-2">
+                {project.colours.map((col) => (
+                    <span key={col.hex} className="w-8 h-8 rounded-full ring-2 ring-white/30" style={{ background: col.hex }} />
+                ))}
+            </div>
         </div>
     );
 };
@@ -23,33 +28,41 @@ const ProjectCard = ({ project, priority = false }) => {
     return (
         <Link
             href={`/work/${project.slug}`}
-            className="group relative block aspect-[4/3] rounded-2xl overflow-hidden bg-neutral-900"
+            className="group flex flex-col h-full rounded-2xl overflow-hidden bg-neutral-950 border border-white/10 hover:border-white/25 transition-colors"
             aria-label={`${project.client} — ${project.category} case study`}
         >
-            {image ? (
-                <img
-                    src={image}
-                    alt={`${project.client} ${project.category.toLowerCase()} by Brainvare`}
-                    width={800}
-                    height={600}
-                    loading={priority ? 'eager' : 'lazy'}
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-            ) : (
-                <PaletteArt project={project} />
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent z-10" />
-            <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 md:p-8 z-20">
-                <div className="flex justify-between items-end gap-4">
-                    <div>
-                        <span className="text-brand-red font-medium mb-1 md:mb-2 block text-sm md:text-base">{project.category}</span>
-                        <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-white leading-tight">{project.client}</h3>
-                        <p className="text-gray-300 text-sm mt-1 hidden sm:block">{project.industry}</p>
-                    </div>
-                    <div className="p-3 bg-white text-black rounded-full opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                        <ArrowUpRight className="w-6 h-6" />
-                    </div>
+            <div className="relative aspect-[4/3] overflow-hidden bg-neutral-900">
+                {image ? (
+                    <img
+                        src={image}
+                        alt={`${project.client} — ${project.category.toLowerCase()} work by Brainvare`}
+                        width={1600}
+                        height={1200}
+                        loading={priority ? 'eager' : 'lazy'}
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                ) : (
+                    <PaletteArt project={project} />
+                )}
+            </div>
+            <div className="flex flex-col flex-1 p-6 md:p-8">
+                <div className="flex items-center gap-2 text-sm mb-3">
+                    <span className="text-brand-red font-medium">{project.category}</span>
+                    <span className="text-gray-600">·</span>
+                    <span className="text-gray-400">{project.industry.split(' — ')[0]}</span>
                 </div>
+                <div className="flex items-start justify-between gap-4">
+                    <h3 className="text-2xl md:text-3xl font-bold text-white leading-tight">{project.client}</h3>
+                    <span className="p-2.5 rounded-full border border-white/20 text-white group-hover:bg-white group-hover:text-black transition-colors shrink-0">
+                        <ArrowUpRight className="w-5 h-5" />
+                    </span>
+                </div>
+                <p className="text-gray-400 mt-3 leading-relaxed line-clamp-3">{project.summary}</p>
+                <ul className="flex flex-wrap gap-2 mt-5 pt-5 border-t border-white/10 mt-auto">
+                    {project.services.slice(0, 5).map((s) => (
+                        <li key={s} className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-gray-300 text-xs">{s}</li>
+                    ))}
+                </ul>
             </div>
         </Link>
     );
