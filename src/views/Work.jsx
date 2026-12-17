@@ -10,7 +10,7 @@ const Work = () => {
         <>
             <SEOHead
                 title="Our Work | Branding & Marketing Case Studies — Brainvare"
-                description="Real Brainvare client work: Smita Memorial Hospital’s website and growth marketing, plus brand identities for Highstreet Cinemas, Sabine Hospitals, Paars Clothing, Kaka and Nouria for Health."
+                description="Real Brainvare client work: Smita Memorial Hospital’s website and growth marketing, plus brand identities for Highstreet Cinemas, Sabine Hospitals, Paars Clothing, Kaka, Nouria for Health, Seaside Stories and Dr Beema Clinic."
                 canonical="https://www.brainvare.com/work"
                 keywords="branding agency Kerala, brand identity case study, logo design Kerala, brand guidelines, hospital branding, cinema branding"
                 breadcrumbs={[
