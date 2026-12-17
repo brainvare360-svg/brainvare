@@ -391,6 +391,42 @@ export const projects = [
             { src: '/work/lilac-diagnostics/iconography.webp', caption: 'Iconography' },
         ],
     },
+    {
+        slug: 'aster-sendkard',
+        client: 'Aster MIMS Mother Hospital',
+        owner: 'Areekode',
+        tagline: 'SendKard — digital privilege cards on WhatsApp',
+        location: 'Areekode, Malappuram, Kerala',
+        industry: 'Healthcare — Hospital',
+        category: 'Custom Software',
+        services: ['Product Design', 'Web App Development', 'WhatsApp Integration', 'QR Registration', 'Bulk Messaging'],
+        summary: 'SendKard, a custom web app that turns paper privilege cards into digital ones — patients scan a QR code, register, and get their card on WhatsApp in seconds, while the hospital can send cards in bulk.',
+        challenge:
+            "Aster MIMS Mother Hospital in Areekode runs health camps and events where patients are given privilege cards for discounts and priority care. Printed cards were slow to issue, easy to lose and impossible to send at scale — and the hospital had no simple way to capture who registered.",
+        approach:
+            "We designed and built SendKard, a virtual ID-card platform. At an event, patients scan a QR code with their phone camera, fill in a short registration and instantly receive their personalised digital privilege card on WhatsApp — no app to install. For the hospital team, the same system issues and sends cards to patients in bulk, keeping every registration in one place.",
+        pillars: ['No app to install', 'Instant on WhatsApp', 'Built for scale'],
+        deliverables: [
+            'Product design and patient-facing registration flow',
+            'QR-code scanning and event registration',
+            'Personalised digital privilege-card generation',
+            'WhatsApp integration for instant card delivery',
+            'Bulk card issuing and sending',
+            'Hospital-branded, mobile-first web app',
+        ],
+        colours: [
+            { name: 'SendKard Indigo', hex: '#4F46E5' },
+            { name: 'Midnight', hex: '#111827' },
+            { name: 'WhatsApp Green', hex: '#25D366' },
+            { name: 'Mist', hex: '#EEF2FF' },
+        ],
+        cover: '/work/aster-sendkard/card.webp',
+        card: '/work/aster-sendkard/card.webp',
+        gallery: [
+            { src: '/work/aster-sendkard/how-it-works.webp', caption: 'How SendKard works — scan, register, issue, deliver', wide: true },
+            { src: '/work/aster-sendkard/app-screen.webp', caption: 'Patient registration screen — scan the event QR code', wide: true },
+        ],
+    },
 ]
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug)
