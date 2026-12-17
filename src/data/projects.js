@@ -323,6 +323,49 @@ export const projects = [
             { src: '/work/dr-beema-clinic/brochure-inside.webp', caption: 'Tri-fold brochure — inside', wide: true },
         ],
     },
+    {
+        slug: 'lilac-diagnostics',
+        client: 'Lilac Diagnostics',
+        industry: 'Healthcare — Diagnostics',
+        category: 'Branding',
+        services: ['Logo Design', 'Brand Guidelines', 'Logo Construction', 'Colour & Typography', 'Iconography'],
+        summary: 'A caring, modern identity for a diagnostics brand — a lilac flower made of hearts, with a plus at its centre, under the line “Diagnostics Redefined”.',
+        challenge:
+            "Diagnostic labs often feel clinical and cold, yet patients walk in anxious about their results. Lilac wanted a brand that signals precision and progress while feeling calm, kind and affordable — built on patient-centred care, compassion and transparency.",
+        approach:
+            "We built the mark from three ideas: the lilac flower for calm and new beginnings, four hearts for compassion, and the plus sign formed in the space between them for health. The icon is constructed with full circular and cross-sectional symmetry, and the wordmark pairs Montserrat with Bahnschrift on a precise spacing grid. Deep violets, soft lilac and clean greys, plus a matching medical icon set, keep every touchpoint consistent.",
+        pillars: ['Patient-centred care', 'Innovation & progress', 'Compassion & empathy', 'Integrity & transparency', 'Accessibility & affordability', 'Respect'],
+        deliverables: [
+            'Logo and “Diagnostics Redefined” tagline',
+            'Logo symbolism and construction grid',
+            'Clear-space and symmetry rules',
+            'Logo variations: full colour, mono, reversed, wordmark and icon',
+            'Colour palette with CMYK, RGB and HEX values',
+            'Primary and secondary typography',
+            'Brand values',
+            'Medical iconography set',
+        ],
+        colours: [
+            { name: 'Lilac Violet', hex: '#432C84' },
+            { name: 'Bloom', hex: '#5E4796' },
+            { name: 'Soft Lilac', hex: '#CBC3E2' },
+            { name: 'Clinic Mist', hex: '#EBF2F2' },
+            { name: 'Graphite', hex: '#222323' },
+        ],
+        fonts: ['Montserrat', 'Bahnschrift'],
+        cover: '/work/lilac-diagnostics/card.webp',
+        card: '/work/lilac-diagnostics/card.webp',
+        gallery: [
+            { src: '/work/lilac-diagnostics/symbolism.webp', caption: 'Logo and symbolism — flower, heart and plus', wide: true },
+            { src: '/work/lilac-diagnostics/construction.webp', caption: 'Logo construction grid' },
+            { src: '/work/lilac-diagnostics/clear-space.webp', caption: 'Clear space and symmetry' },
+            { src: '/work/lilac-diagnostics/variations.webp', caption: 'Logo variations', wide: true },
+            { src: '/work/lilac-diagnostics/colours.webp', caption: 'Colour palette' },
+            { src: '/work/lilac-diagnostics/typography.webp', caption: 'Typography' },
+            { src: '/work/lilac-diagnostics/values.webp', caption: 'Brand values' },
+            { src: '/work/lilac-diagnostics/iconography.webp', caption: 'Iconography' },
+        ],
+    },
 ]
 
 export const getProject = (slug) => projects.find((p) => p.slug === slug)
